@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleeping Teaching Assistant Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1><span>🏫 Sleeping TA Simulator</span></h1>
+        <div class="version-badge">OS Synchronization Visualizer</div>
+    </header>
+
+    <main>
+        <!-- Left Panel: Controls and Statistics -->
+        <div class="left-panel">
+            <!-- Controls Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>⚙️ Simulation Controls</span>
+                </div>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="chairs-count">Number of Chairs (1-10)</label>
+                        <input type="number" id="chairs-count" value="3" min="1" max="10" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); font-family: inherit; font-size: 0.9rem;">
+                    </div>
+                    
+                    <button id="btn-spawn" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.85rem;">
+                        👨‍🎓 Spawn Student
+                    </button>
+
+                    <div style="border-top: 1px solid var(--border-color); margin: 0.5rem 0;"></div>
+
+                    <div class="control-item">
+                        <label class="switch-label">
+                            <span>🔄 Auto-Spawn Students</span>
+                            <div class="switch-control">
+                                <input type="checkbox" id="auto-spawn-toggle">
+                                <span class="slider-toggle"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="control-item">
+                        <div style="display: flex; justify-content: space-between;">
+                            <label for="arrival-rate">Student Arrival Interval</label>
+                            <span id="arrival-val" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">3.0s</span>
+                        </div>
+                        <input type="range" id="arrival-rate" min="1" max="10" step="0.5" value="3">
+                    </div>
+
+                    <div class="control-item">
+                        <div style="display: flex; justify-content: space-between;">
+                            <label for="help-duration">TA Help Duration</label>
+                            <span id="help-val" style="font-size: 0.85rem; font-weight: 600; color: var(--state-help-text);">3.0s</span>
+                        </div>
+                        <input type="range" id="help-duration" min="1000" max="10000" step="500" value="3000">
+                    </div>
+
+                    <div class="control-item">
+                        <div style="display: flex; justify-content: space-between;">
+                            <label for="sim-speed">Simulation Speed</label>
+                            <span id="speed-val" style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">1.0x</span>
+                        </div>
+                        <input type="range" id="sim-speed" min="0.5" max="3" step="0.1" value="1">
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-color); margin: 0.5rem 0;"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <button id="btn-pause" class="btn btn-primary">⏸️ Pause</button>
+                        <button id="btn-reset" class="btn btn-secondary">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>📈 Real-time Analytics</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span id="stat-total" class="stat-val stat-total">0</span>
+                        <span class="stat-label">Total Arrived</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="stat-helped" class="stat-val stat-helped">0</span>
+                        <span class="stat-label">Helped</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="stat-balked" class="stat-val stat-balked">0</span>
+                        <span class="stat-label">Turned Away</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="stat-util" class="stat-val stat-util">0%</span>
+                        <span class="stat-label">TA Busy %</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Visualizer, Explanation, Logs -->
+        <div class="right-panel">
+            <!-- Visual Workspace Card -->
+            <div id="viz-area" class="card viz-area">
+                <div class="viz-header">
+                    <span style="font-weight: 600; font-size: 1rem; color: var(--text-main);">🖥️ Office Visualization</span>
+                    <div class="viz-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot dot-sleep"></span> Sleeping
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot dot-help"></span> Helping
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot dot-wait"></span> Waiting
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot dot-balk"></span> Turned Away
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="canvas-container" class="canvas-container">
+                    <!-- Teaching Assistant Room -->
+                    <div class="ta-room">
+                        <span class="room-label">TA Office</span>
+                        <div id="ta-character" class="ta-character sleeping">😴<div class="sleep-zzz"></div></div>
+                        <div class="ta-desk"></div>
+                        <div id="active-student-spot" class="active-student-spot">Empty</div>
+                    </div>
+                    
+                    <!-- Waiting Chairs Area -->
+                    <div class="waiting-area">
+                        <span class="room-label">Waiting Room (Chairs)</span>
+                        <div id="chairs-list" class="chairs-list">
+                            <!-- Dynamically generated chairs -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educational / Sync Mechanics Grid -->
+            <div class="edu-panel">
+                <!-- Pseudocode Highlight Card -->
+                <div class="card code-visualizer">
+                    <div class="card-title" style="margin-bottom: 0.5rem;">
+                        <span>📜 Synchronization Pseudocode</span>
+                    </div>
+                    <div class="code-tabs">
+                        <div id="tab-ta" class="code-tab active">TA Thread</div>
+                        <div id="tab-student" class="code-tab">Student Thread</div>
+                    </div>
+                    
+                    <div class="code-container">
+                        <!-- TA Code Block -->
+                        <div id="ta-code" class="ta-code">
+<span class="code-line" id="ta-wait-student">sem_wait(&sem_students);  // Wait for student</span>
+<span class="code-line" id="ta-acquire-mutex">sem_wait(&mutex);         // Lock chairs list</span>
+<span class="code-line" id="ta-decrement-waiting">waiting_students--;       // Student sits down</span>
+<span class="code-line" id="ta-signal-ta">sem_post(&sem_ta);        // Signal TA is ready</span>
+<span class="code-line" id="ta-release-mutex">sem_post(&mutex);         // Unlock chairs list</span>
+<span class="code-line" id="ta-help-student">help_student();           // Help student (CS)</span>
+                        </div>
+                        
+                        <!-- Student Code Block (Hidden by default) -->
+                        <div id="student-code" class="student-code" style="display: none;">
+<span class="code-line" id="student-acquire-mutex">sem_wait(&mutex);           // Lock chairs list</span>
+<span class="code-line" id="student-check-chairs">if (waiting < num_chairs) { // Empty chair?</span>
+<span class="code-line" id="student-increment-waiting">  waiting++;                // Occupy a chair</span>
+<span class="code-line" id="student-signal-student">  sem_post(&sem_students);  // Wake sleeping TA</span>
+<span class="code-line" id="student-release-mutex">  sem_post(&mutex);         // Unlock chairs list</span>
+<span class="code-line" id="student-wait-ta">  sem_wait(&sem_ta);        // Wait for TA helper</span>
+<span class="code-line" id="student-get-help">  get_help();               // Receive advice</span>
+<span class="code-line" id="student-leave">} else {</span>
+<span class="code-line" id="student-balk">  sem_post(&mutex);         // Unlock chairs list</span>
+<span class="code-line" id="student-leave-balk">  // No chairs: leave and return later</span>
+<span class="code-line" id="student-leave-end">}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Card -->
+                <div class="card sync-explanation">
+                    <div class="card-title">
+                        <span>💡 Synchronization Primitives</span>
+                    </div>
+                    <div class="primitive-card">
+                        <strong><code>sem_students</code> (Counting Semaphore)</strong>
+                        Tracks the number of students waiting in chairs. Blocked TA sleeps if 0.
+                    </div>
+                    <div class="primitive-card">
+                        <strong><code>sem_ta</code> (Binary Semaphore)</strong>
+                        Tracks TA availability. Blocked students wait on this until TA calls them.
+                    </div>
+                    <div class="primitive-card">
+                        <strong><code>mutex</code> (Mutual Exclusion Lock)</strong>
+                        Protects access to variables (like waiting count) and chair states.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Logs Card -->
+            <div class="card log-panel">
+                <div class="card-title">
+                    <span>📋 System Activity Log</span>
+                </div>
+                <div id="log-console" class="log-console">
+                    <!-- Logs generated in JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="simulator.js"></script>
+</body>
+</html>
